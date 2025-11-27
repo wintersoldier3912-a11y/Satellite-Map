@@ -1,0 +1,5 @@
+{
+  "name": "Geospatial Area of Interest App",
+  "description": "A React application for defining areas of interest using WMS map layers.",
+  "requestFramePermissions": []
+}

@@ -24,13 +24,26 @@ const App: React.FC = () => {
     
     setIsSearching(true);
     try {
-      const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`);
+      // Using Open-Meteo Geocoding API as it is more permissive with CORS/Referer than Nominatim
+      // and suitable for browser-based demos without API keys.
+      const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
+      url.searchParams.set('name', query);
+      url.searchParams.set('count', '1');
+      url.searchParams.set('language', 'en');
+      url.searchParams.set('format', 'json');
+
+      const response = await fetch(url.toString());
+      
+      if (!response.ok) {
+        throw new Error(`Search failed: ${response.statusText}`);
+      }
+
       const data = await response.json();
       
-      if (data && data.length > 0) {
-        const { lat, lon } = data[0];
-        setMapCenter([parseFloat(lat), parseFloat(lon)]);
-        // Close sidebar on mobile/small screens or just give feedback
+      if (data && data.results && data.results.length > 0) {
+        // Open-Meteo returns numbers for lat/long, Nominatim returned strings
+        const { latitude, longitude } = data.results[0];
+        setMapCenter([Number(latitude), Number(longitude)]);
       } else {
         alert('Location not found');
       }
@@ -44,7 +57,7 @@ const App: React.FC = () => {
 
   const handleFeatureCreate = (feature: DrawnFeature) => {
     setDrawnFeatures(prev => [...prev, feature]);
-    setDrawMode('none'); // Reset mode after drawing (optional, or keep generic)
+    setDrawMode('none'); // Reset mode after drawing
   };
 
   return (
